@@ -2,28 +2,33 @@
   "name": "esbuild-plugin-import-transform",
   "version": "1.1.1",
   "description": "A esbuild plugin, that allows transforming imports",
-  "type": "module",
+  "keywords": [
+    "esbuild",
+    "import",
+    "plugin",
+    "transform"
+  ],
+  "homepage": "https://github.com/luxass/esbuild-import-transform",
+  "bugs": {
+    "url": "https://github.com/luxass/esbuild-import-transform/issues"
+  },
+  "license": "MIT",
   "author": {
     "name": "Lucas Norgaard",
     "email": "lucasnrgaard@gmail.com",
     "url": "https://luxass.dev"
   },
-  "packageManager": "pnpm@10.34.5",
-  "license": "MIT",
-  "homepage": "https://github.com/luxass/esbuild-import-transform",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/luxass/esbuild-import-transform.git"
   },
-  "bugs": {
-    "url": "https://github.com/luxass/esbuild-import-transform/issues"
-  },
-  "keywords": [
-    "esbuild",
-    "plugin",
-    "transform",
-    "import"
+  "files": [
+    "dist"
   ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.cts",
   "exports": {
     ".": {
       "import": "./dist/index.mjs",
@@ -31,35 +36,33 @@
     },
     "./package.json": "./package.json"
   },
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.cts",
-  "files": [
-    "dist"
-  ],
-  "engines": {
-    "node": ">=20"
-  },
   "scripts": {
     "build": "tsdown",
     "dev": "tsdown --watch",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
-  "peerDependencies": {
-    "esbuild": "^0.17.1 || ^0.18.0 || ^0.19.0 || ^0.21.0"
-  },
   "devDependencies": {
-    "@luxass/eslint-config": "6.0.3",
-    "@types/node": "22.19.0",
-    "esbuild": "0.25.12",
-    "eslint": "9.39.1",
-    "eslint-plugin-format": "1.0.2",
-    "publint": "0.3.15",
-    "tsdown": "0.16.1",
-    "typescript": "5.9.3",
-    "vitest": "4.1.11"
-  }
+    "@types/node": "catalog:types",
+    "esbuild": "catalog:test",
+    "oxfmt": "catalog:dev",
+    "oxlint": "catalog:dev",
+    "oxlint-tsgolint": "catalog:dev",
+    "publint": "catalog:dev",
+    "tsdown": "catalog:dev",
+    "typescript": "catalog:dev",
+    "vitest": "catalog:test"
+  },
+  "peerDependencies": {
+    "esbuild": "catalog:peer"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@12.24.0"
 }

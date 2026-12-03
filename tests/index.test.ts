@@ -1,10 +1,17 @@
+import type { BuildResult } from "esbuild";
 import { build } from "esbuild";
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 
 import ImportTransformPlugin from "../src";
 
-function clean(str: string) {
-  return str.replace(/[ ,\n]/g, "");
+function stripBundleWhitespace(text: string) {
+  return text.replaceAll(/[ ,\n]/gu, "");
+}
+
+function readBundleText(result: BuildResult<{ write: false }>) {
+  const [outputFile] = result.outputFiles;
+  if (!outputFile) throw new Error("Expected esbuild to return a bundled file");
+  return stripBundleWhitespace(outputFile.text);
 }
 
 it("transform without platform set", async () => {
@@ -27,7 +34,8 @@ it("transform without platform set", async () => {
     warnings: result.warnings,
   }).toEqual({ errors: [], warnings: [] });
 
-  expect(clean(result.outputFiles[0].text)).toBe(clean(`
+  expect(readBundleText(result)).toBe(
+    stripBundleWhitespace(`
     // tests/fixtures/node_modules/path-browserify/index.js
     function join(...args) {
       return args.join("/");
@@ -38,78 +46,81 @@ it("transform without platform set", async () => {
 
     // tests/fixtures/file.ts
     console.log(join("a", "b", what));
-  `));
+  `),
+  );
 });
 
-describe("transform `node:path` to `path-browserify`", () => {
-  const transformPlugin = ImportTransformPlugin({
-    "node:path": {
-      platform: "browser",
-      to: "path-browserify",
-    },
+const browserTransformPlugin = ImportTransformPlugin({
+  "node:path": {
+    platform: "browser",
+    to: "path-browserify",
+  },
+});
+
+it("transform `node:path` to `path-browserify` on the browser platform", async () => {
+  const result = await build({
+    entryPoints: ["./tests/fixtures/file.ts"],
+    bundle: true,
+    platform: "browser",
+    write: false,
+    plugins: [browserTransformPlugin],
+    outfile: "./tests/fixtures/out/file2.js",
   });
 
-  it("transform when platform is set to `browser`", async () => {
-    const result = await build({
-      entryPoints: ["./tests/fixtures/file.ts"],
-      bundle: true,
-      platform: "browser",
-      write: false,
-      plugins: [transformPlugin],
-      outfile: "./tests/fixtures/out/file2.js",
-    });
+  expect({
+    errors: result.errors,
+    warnings: result.warnings,
+  }).toEqual({ errors: [], warnings: [] });
 
-    expect({
-      errors: result.errors,
-      warnings: result.warnings,
-    }).toEqual({ errors: [], warnings: [] });
-
-    expect(clean(result.outputFiles[0].text)).toBe(clean(`
-      "use strict";
-      (() => {
-        // tests/fixtures/node_modules/path-browserify/index.js
-        function join(...args) {
-          return args.join("/");
-        }
-
-        // tests/fixtures/dir1/file-b.ts
-        var what = join("a", "b");
-
-        // tests/fixtures/file.ts
-        console.log(join("a", "b", what));
-      })();
-    `));
-  });
-
-  it("should not transform when platform is not browser", async () => {
-    const result = await build({
-      entryPoints: ["./tests/fixtures/file.ts"],
-      bundle: true,
-      platform: "node",
-      write: false,
-      plugins: [transformPlugin],
-      outfile: "./tests/fixtures/out/file2.js",
-    });
-
-    expect({
-      errors: result.errors,
-      warnings: result.warnings,
-    }).toEqual({ errors: [], warnings: [] });
-
-    expect(clean(result.outputFiles[0].text)).toBe(clean(`
-      "use strict";
-
-      // tests/fixtures/file.ts
-      var import_node_path2 = require("node:path");
+  expect(readBundleText(result)).toBe(
+    stripBundleWhitespace(`
+    "use strict";
+    (() => {
+      // tests/fixtures/node_modules/path-browserify/index.js
+      function join(...args) {
+        return args.join("/");
+      }
 
       // tests/fixtures/dir1/file-b.ts
-      var import_node_path = require("node:path");
-      var what = (0, import_node_path.join)("a", "b");
+      var what = join("a", "b");
 
       // tests/fixtures/file.ts
-      console.log((0, import_node_path2.join)("a", "b", what));
-    `));
+      console.log(join("a", "b", what));
+    })();
+  `),
+  );
+});
+
+it("keep `node:path` when the platform is not browser", async () => {
+  const result = await build({
+    entryPoints: ["./tests/fixtures/file.ts"],
+    bundle: true,
+    platform: "node",
+    write: false,
+    plugins: [browserTransformPlugin],
+    outfile: "./tests/fixtures/out/file2.js",
   });
+
+  expect({
+    errors: result.errors,
+    warnings: result.warnings,
+  }).toEqual({ errors: [], warnings: [] });
+
+  expect(readBundleText(result)).toBe(
+    stripBundleWhitespace(`
+    "use strict";
+
+    // tests/fixtures/file.ts
+    var import_node_path2 = require("node:path");
+
+    // tests/fixtures/dir1/file-b.ts
+    var import_node_path = require("node:path");
+    var what = (0, import_node_path.join)("a", "b");
+
+    // tests/fixtures/file.ts
+    console.log((0, import_node_path2.join)("a", "b", what));
+  `),
+  );
 });
 
 it("transform `node:path` to code", async () => {
@@ -138,7 +149,8 @@ it("transform `node:path` to code", async () => {
     errors: result.errors,
     warnings: result.warnings,
   }).toEqual({ errors: [], warnings: [] });
-  expect(clean(result.outputFiles[0].text)).toBe(clean(`
+  expect(readBundleText(result)).toBe(
+    stripBundleWhitespace(`
     // import-transform:node:path
     function join(...args) {
       return args.join("/");
@@ -149,7 +161,8 @@ it("transform `node:path` to code", async () => {
 
     // tests/fixtures/file.ts
     console.log(join("a", "b", what));
-  `));
+  `),
+  );
 });
 
 it("transform project path into different path", async () => {
@@ -173,7 +186,8 @@ it("transform project path into different path", async () => {
     errors: result.errors,
     warnings: result.warnings,
   }).toEqual({ errors: [], warnings: [] });
-  expect(clean(result.outputFiles[0].text)).toBe(clean(`
+  expect(readBundleText(result)).toBe(
+    stripBundleWhitespace(`
     // tests/fixtures/file.ts
     import { join } from "node:path";
 
@@ -182,5 +196,6 @@ it("transform project path into different path", async () => {
 
     // tests/fixtures/file.ts
     console.log(join("a", "b", what));
-  `));
+  `),
+  );
 });

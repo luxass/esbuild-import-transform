@@ -31,19 +31,28 @@ await build({
       // when esbuilds platform is set to "browser"
       "node:path": {
         platform: "browser",
-        to: "path-browserify"
+        to: "path-browserify",
       },
 
       "./locate": {
-        text: "export function locate() { return \"found\" }"
+        text: 'export function locate() { return "found" }',
       },
 
       // will transform all imports from "./utils" to "./lib/utils2"
-      "./utils": "./lib/utils2"
-    })
-  ]
+      "./utils": "./lib/utils2",
+    }),
+  ],
 });
 ```
+
+## Development
+
+Use Node.js 24 LTS and the pnpm version pinned in `package.json`.
+Run `pnpm install --frozen-lockfile` to install dependencies.
+
+Run `pnpm lint` to check the code. Run `pnpm fmt:check` to check formatting.
+Run `pnpm fmt` to fix formatting. Change dependency versions in the named catalogs in `pnpm-workspace.yaml`.
+Run `pnpm install` to update the lockfile after a change.
 
 ## 📄 License
 
