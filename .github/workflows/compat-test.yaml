@@ -16,6 +16,8 @@ jobs:
   test:
     name: "test (os: ${{ matrix.os }}, node: ${{ matrix.node }}, esbuild: ${{ matrix.esbuild }})"
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
     strategy:
       matrix:
         node: [20, 22, lts/*]
@@ -42,7 +44,9 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: install esbuild ${{ matrix.esbuild }}
-        run: pnpm add -D esbuild@${ESBUILD_VERSION}
+        shell: bash
+        # Replace the catalog pin only in this matrix job's checkout.
+        run: pnpm add -D --save-exact "esbuild@${ESBUILD_VERSION}"
         env:
           ESBUILD_VERSION: ${{ matrix.esbuild }}
 
