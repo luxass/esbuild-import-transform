@@ -1,0 +1,30 @@
+ignoreScripts: true
+minimumReleaseAge: 7200
+trustPolicy: no-downgrade
+catalogMode: prefer
+catalogPrune: true
+strictDepBuilds: true
+blockExoticSubdeps: true
+
+overrides:
+  # The Node 22 types pin an older release that the trust policy rejects.
+  "@types/node>undici-types": 6.29.1
+
+catalogs:
+  dev:
+    oxfmt: 0.80.0
+    oxlint: 1.95.0
+    oxlint-tsgolint: 7.0.2009
+    publint: 0.3.15
+    tsdown: 0.21.10
+    typescript: 5.9.3
+
+  peer:
+    esbuild: "^0.17.1 || ^0.18.0 || ^0.19.0 || ^0.21.0"
+
+  test:
+    esbuild: 0.25.12
+    vitest: 4.1.11
+
+  types:
+    "@types/node": 22.19.0
