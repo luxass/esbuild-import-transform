@@ -24,7 +24,7 @@ catalogs:
 
   test:
     esbuild: 0.25.12
-    vitest: 4.1.11
+    vitest: 4.1.12
 
   types:
     "@types/node": 22.19.0
